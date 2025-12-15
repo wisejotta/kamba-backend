@@ -9,6 +9,5 @@ export async function verifyHash(value: string, hashed: string) {
 }
 
 export function randomOtpCode() {
-  // 6-digit numeric OTP
   return String(Math.floor(100000 + Math.random() * 900000))
 }
