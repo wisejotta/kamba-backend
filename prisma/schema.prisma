@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -42,4 +36,78 @@ model User {
   id              String   @id @default(uuid())
   email           String?  @unique
   phone           String?  @unique
+  passwordHash    String?
 
+  role            Role     @default(CLIENT)
+
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  provider        Provider?
+  bookings        Booking[] @relation("ClientBookings")
+  sessions        Session[]
+  otps            OtpCode[]
+}
+
+model Provider {
+  id          String         @id @default(uuid())
+  userId      String         @unique
+  status      ProviderStatus @default(PENDING)
+  verifiedAt  DateTime?
+  createdAt   DateTime       @default(now())
+
+  user        User           @relation(fields: [userId], references: [id])
+  services    Service[]
+  bookings    Booking[]      @relation("ProviderBookings")
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  providerId  String
+  category    String
+  price       Float
+  description String
+
+  provider    Provider @relation(fields: [providerId], references: [id])
+}
+
+model Booking {
+  id          String        @id @default(uuid())
+  status      BookingStatus @default(REQUESTED)
+
+  clientId    String
+  providerId  String
+
+  createdAt   DateTime      @default(now())
+
+  client      User          @relation("ClientBookings", fields: [clientId], references: [id])
+  provider    Provider      @relation("ProviderBookings", fields: [providerId], references: [id])
+}
+
+model OtpCode {
+  id         String       @id @default(uuid())
+  userId     String
+  channel    AuthProvider
+  target     String
+  codeHash   String
+  purpose    String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime     @default(now())
+
+  user       User         @relation(fields: [userId], references: [id])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  refreshHash  String
+  revokedAt    DateTime?
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+
+  user         User     @relation(fields: [userId], references: [id])
+}
