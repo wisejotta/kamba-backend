@@ -20,7 +20,7 @@ app.get('/api/health', (_, res) =>
 
 app.use('/api', routes)
 
-const PORT = Number(process.env.PORT || 4000)
+const PORT = Number(process.env.PORT || 3000)
 app.listen(PORT, () => {
   console.log(`KAMBA backend running on port ${PORT}`)
 })
