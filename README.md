@@ -20,3 +20,8 @@ Backend for the KAMBA services platform.
 2. `npm install`
 3. `npx prisma migrate dev`
 4. `npm run dev`
+
+## Checks
+- `npm run build`
+- `npx prisma validate`
+- `./scripts/e2e-http-smoke.sh`
